@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kwartly — dynamic electricity prices every 15 minutes</title>
+<meta name="description" content="Kwartly shows quarter-hourly dynamic electricity prices for the Netherlands, Belgium, Germany and Austria, today and tomorrow, with an appliance planner, EV charging planner, alerts and widgets.">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eeecf9; --surface:#ffffff; --ink:#141a33; --muted:#5b6078; --line:#dcd9ee;
+  --lime:#d4ff3a; --lime-ink:#141a33; --dark:#151827;
+  --cheap:#22b37a; --avg:#f0a92e; --exp:#e2557a;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1220; --surface:#181c2e; --ink:#eef0fa; --muted:#a3a8c3; --line:#2a2f47; --dark:#0a0c16;
+  }
+}
+:root[data-theme="dark"]{--bg:#0f1220; --surface:#181c2e; --ink:#eef0fa; --muted:#a3a8c3; --line:#2a2f47; --dark:#0a0c16;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.15;margin:0}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
+.brand{display:flex;align-items:center;gap:10px;font:700 22px "Space Grotesk",sans-serif;text-decoration:none}
+.brand img{width:36px;height:36px;border-radius:9px}
+.langs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.langs button{border:0;background:none;color:var(--muted);font:600 13px Inter,sans-serif;padding:6px 10px;border-radius:999px;cursor:pointer}
+.langs button[aria-pressed="true"]{background:var(--lime);color:var(--lime-ink)}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center;padding:24px 0 40px}
+.hero h1{font-size:clamp(34px,5.4vw,58px)}
+.hl{background:var(--lime);color:var(--lime-ink);padding:0 .18em;border-radius:.2em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hero p.lead{font-size:18px;color:var(--muted);margin:18px 0 24px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--dark);color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:14px}
+.soon{font-size:14px;color:var(--muted)}
+.hero-art{position:relative;display:flex;justify-content:center}
+.hero-art .phone{width:min(300px,80%);border-radius:28px;box-shadow:0 30px 60px -25px rgba(20,26,51,.45)}
+section{padding:36px 0}
+section h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:8px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px}
+.zones{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.zones button,.days button{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px Inter,sans-serif;padding:8px 14px;border-radius:12px;cursor:pointer}
+.zones button[aria-pressed="true"],.days button[aria-pressed="true"]{background:var(--dark);color:#fff;border-color:var(--dark)}
+.days{display:flex;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.stat{border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stat .k{font-size:13px;color:var(--muted)}
+.stat .v{font:700 26px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.stat .v small{font:500 13px Inter,sans-serif;color:var(--muted)}
+.stat .t{font-size:13px;color:var(--muted)}
+.stat.cheap .v{color:var(--cheap)} .stat.exp .v{color:var(--exp)}
+.chart{width:100%;height:200px;display:block}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.feat h3{font-size:19px;margin:10px 0 6px}
+.feat p{margin:0;color:var(--muted);font-size:15px}
+.ico{width:40px;height:40px;border-radius:12px;background:var(--lime);display:grid;place-items:center;color:var(--lime-ink)}
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.shots img{width:100%;border-radius:18px;display:block;box-shadow:0 18px 36px -24px rgba(20,26,51,.5)}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+details summary{cursor:pointer;font-weight:600;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";float:right;color:var(--muted)}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin:10px 0 0}
+footer{padding:32px 0 48px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:24px}
+footer .row{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr}
+  .hero-art{order:-1}
+  .feats{grid-template-columns:1fr}
+  .shots{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><img src="img/icon-192.png" alt="">Kwartly</a>
+    <nav class="langs" aria-label="Language">
+      <button data-lang="nl">NL</button><button data-lang="en">EN</button><button data-lang="fr">FR</button><button data-lang="de">DE</button>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1><span data-i="h1a">Electricity prices</span> <span class="hl" data-i="h1b">every 15 minutes</span></h1>
+      <p class="lead" data-i="lead">See today's and tomorrow's dynamic electricity prices per quarter hour and run your washing machine, dishwasher or EV charging at the cheapest moment.</p>
+      <div class="cta">
+        <span class="btn" aria-disabled="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 2.2 13.5 12l-9.9 9.8c-.4-.2-.6-.6-.6-1.1V3.3c0-.5.2-.9.6-1.1Zm11.3 8.4 2.6-2.6 3.3 1.9c.9.5.9 1.8 0 2.3l-3.3 1.9-2.6-2.6-1.4-1.4 1.4.5Zm-1.4-1.4L5 2.2 16.1 8.6l-2.6 2.6Zm0 5.6 2.6 2.6L5 21.8l8.5-7Z"/></svg>
+          <span data-i="play">Google Play</span>
+        </span>
+        <span class="soon" data-i="soon">Android app — coming soon on Google Play</span>
+      </div>
+    </div>
+    <div class="hero-art">
+      <img class="phone" src="img/shot-1.webp" alt="Kwartly app: today's electricity prices" width="540" height="960">
+    </div>
+  </div>
+
+  <section id="prices">
+    <h2 data-i="pricesTitle">Day-ahead electricity price</h2>
+    <p class="sub" data-i="pricesSub">Exchange price per quarter hour (EPEX day-ahead), excluding taxes, grid fees and supplier margin.</p>
+    <div class="card">
+      <div class="zones" role="group" aria-label="Country">
+        <button data-zone="NL" data-i="zNL">Netherlands</button>
+        <button data-zone="BE" data-i="zBE">Belgium</button>
+        <button data-zone="DE" data-i="zDE">Germany</button>
+        <button data-zone="AT" data-i="zAT">Austria</button>
+      </div>
+      <div class="days" role="group" aria-label="Day">
+        <button data-day="0" data-i="today">Today</button>
+        <button data-day="1" data-i="tomorrow">Tomorrow</button>
+      </div>
+      <div class="stats">
+        <div class="stat cheap"><div class="k" data-i="cheapest">Cheapest quarter hour</div><div class="v" id="sMin">–</div><div class="t" id="sMinT"></div></div>
+        <div class="stat"><div class="k" data-i="block">Cheapest 2-hour block</div><div class="v" id="sBlock">–</div><div class="t" id="sBlockT"></div></div>
+        <div class="stat exp"><div class="k" data-i="dearest">Most expensive</div><div class="v" id="sMax">–</div><div class="t" id="sMaxT"></div></div>
+      </div>
+      <svg class="chart" id="chart" viewBox="0 0 960 200" preserveAspectRatio="none" role="img" aria-label="Price chart"></svg>
+      <div class="legend"><span><i style="background:var(--cheap)"></i><span data-i="lCheap">Cheap</span></span><span><i style="background:var(--avg)"></i><span data-i="lAvg">Average</span></span><span><i style="background:var(--exp)"></i><span data-i="lExp">Expensive</span></span></div>
+      <p class="note" id="pNote"></p>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2 data-i="featTitle">Everything to save with a dynamic tariff</h2>
+    <p class="sub" data-i="featSub">Free app, no account needed.</p>
+    <div class="feats">
+      <div class="card feat"><div class="ico">⚡</div><h3 data-i="f1t">Live price, today & tomorrow</h3><p data-i="f1">Quarter-hour prices with cheap, average and expensive periods at a glance — with or without taxes and fees.</p></div>
+      <div class="card feat"><div class="ico">🧺</div><h3 data-i="f2t">Appliance planner</h3><p data-i="f2">The cheapest start time for your washing machine, dishwasher, dryer, heat pump or water heater, with the expected saving.</p></div>
+      <div class="card feat"><div class="ico">🚗</div><h3 data-i="f3t">EV charging planner</h3><p data-i="f3">Enter battery, charge level and charger power: Kwartly finds the cheapest charging window and its cost.</p></div>
+      <div class="card feat"><div class="ico">🔔</div><h3 data-i="f4t">Alerts</h3><p data-i="f4">Tomorrow's prices, negative prices, morning summary and a Sunday overview of what you saved.</p></div>
+      <div class="card feat"><div class="ico">▦</div><h3 data-i="f5t">Widgets & quick tile</h3><p data-i="f5">The current price and the next cheaper moment on your home screen and in Android Quick Settings.</p></div>
+      <div class="card feat"><div class="ico">€</div><h3 data-i="f6t">Is a dynamic tariff worth it?</h3><p data-i="f6">A calculator compares a dynamic contract with your fixed price, based on real prices.</p></div>
+    </div>
+  </section>
+
+  <section id="screens">
+    <h2 data-i="shotsTitle">A look at the app</h2>
+    <div class="shots">
+      <img src="img/shot-1.webp" alt="Today and tomorrow at a glance" loading="lazy" width="540" height="960">
+      <img src="img/shot-2.webp" alt="Appliance planner with expected savings" loading="lazy" width="540" height="960">
+      <img src="img/shot-3.webp" alt="Cheapest and most expensive moments" loading="lazy" width="540" height="960">
+      <img src="img/shot-4.webp" alt="Price widget" loading="lazy" width="540" height="960">
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2 data-i="faqTitle">Questions</h2>
+    <details><summary data-i="q1">What is a dynamic electricity tariff?</summary><p data-i="a1">With a dynamic contract you pay the exchange price of each hour or quarter hour plus taxes, grid fees and a supplier margin. Prices for tomorrow are published every day around 13:00.</p></details>
+    <details><summary data-i="q2">When is electricity cheapest?</summary><p data-i="a2">Usually at night and, on sunny or windy days, around midday. It changes every day — the chart above shows today's and tomorrow's cheapest moments.</p></details>
+    <details><summary data-i="q3">Which countries are supported?</summary><p data-i="a3">The Netherlands, Belgium, Germany and Austria.</p></details>
+    <details><summary data-i="q4">Is Kwartly free?</summary><p data-i="a4">Yes. The app is free and financed by ads. No account is needed and your settings stay on your phone.</p></details>
+  </section>
+
+  <footer>
+    <div class="row">
+      <span>© 2026 Toolrivo · Kwartly</span>
+      <span><a href="privacy.html" data-i="privacy">Privacy policy</a> · <a href="mailto:contact@toolrivo.com">contact@toolrivo.com</a></span>
+    </div>
+    <p id="src" style="margin:12px 0 0"></p>
+  </footer>
+</div>
+
+<script>
+const T = {
+  en:{h1a:"Electricity prices",h1b:"every 15 minutes",lead:"See today's and tomorrow's dynamic electricity prices per quarter hour and run your washing machine, dishwasher or EV charging at the cheapest moment.",play:"Google Play",soon:"Android app — coming soon on Google Play",pricesTitle:"Day-ahead electricity price",pricesSub:"Exchange price per quarter hour (EPEX day-ahead), excluding taxes, grid fees and supplier margin.",zNL:"Netherlands",zBE:"Belgium",zDE:"Germany",zAT:"Austria",today:"Today",tomorrow:"Tomorrow",cheapest:"Cheapest quarter hour",block:"Cheapest 2-hour block",dearest:"Most expensive",lCheap:"Cheap",lAvg:"Average",lExp:"Expensive",avg:"Day average",noTomorrow:"Tomorrow's prices are published around 13:00. Check back this afternoon.",updated:"Updated",featTitle:"Everything to save with a dynamic tariff",featSub:"Free app, no account needed.",f1t:"Live price, today & tomorrow",f1:"Quarter-hour prices with cheap, average and expensive periods at a glance — with or without taxes and fees.",f2t:"Appliance planner",f2:"The cheapest start time for your washing machine, dishwasher, dryer, heat pump or water heater, with the expected saving.",f3t:"EV charging planner",f3:"Enter battery, charge level and charger power: Kwartly finds the cheapest charging window and its cost.",f4t:"Alerts",f4:"Tomorrow's prices, negative prices, morning summary and a Sunday overview of what you saved.",f5t:"Widgets & quick tile",f5:"The current price and the next cheaper moment on your home screen and in Android Quick Settings.",f6t:"Is a dynamic tariff worth it?",f6:"A calculator compares a dynamic contract with your fixed price, based on real prices.",shotsTitle:"A look at the app",faqTitle:"Questions",q1:"What is a dynamic electricity tariff?",a1:"With a dynamic contract you pay the exchange price of each hour or quarter hour plus taxes, grid fees and a supplier margin. Prices for tomorrow are published every day around 13:00.",q2:"When is electricity cheapest?",a2:"Usually at night and, on sunny or windy days, around midday. It changes every day — the chart above shows today's and tomorrow's cheapest moments.",q3:"Which countries are supported?",a3:"The Netherlands, Belgium, Germany and Austria.",q4:"Is Kwartly free?",a4:"Yes. The app is free and financed by ads. No account is needed and your settings stay on your phone.",privacy:"Privacy policy",data:"Price data"},
+  nl:{h1a:"Stroomprijzen",h1b:"per kwartier",lead:"Bekijk de dynamische stroomprijzen van vandaag en morgen per kwartier en laat je wasmachine, vaatwasser of elektrische auto draaien op het goedkoopste moment.",play:"Google Play",soon:"Android-app — binnenkort op Google Play",pricesTitle:"Stroomprijs vandaag en morgen",pricesSub:"Beursprijs per kwartier (EPEX day-ahead), zonder belastingen, netkosten en opslag van de leverancier.",zNL:"Nederland",zBE:"België",zDE:"Duitsland",zAT:"Oostenrijk",today:"Vandaag",tomorrow:"Morgen",cheapest:"Goedkoopste kwartier",block:"Goedkoopste blok van 2 uur",dearest:"Duurste moment",lCheap:"Goedkoop",lAvg:"Gemiddeld",lExp:"Duur",avg:"Daggemiddelde",noTomorrow:"De prijzen van morgen verschijnen rond 13:00. Kijk vanmiddag nog eens.",updated:"Bijgewerkt",featTitle:"Alles om te besparen met een dynamisch contract",featSub:"Gratis app, geen account nodig.",f1t:"Live prijs, vandaag en morgen",f1:"Kwartierprijzen met goedkope, gemiddelde en dure periodes in één oogopslag — met of zonder belastingen en kosten.",f2t:"Apparatenplanner",f2:"Het goedkoopste starttijdstip voor wasmachine, vaatwasser, droger, warmtepomp of boiler, met de verwachte besparing.",f3t:"Laadplanner voor je elektrische auto",f3:"Vul accu, laadniveau en laadvermogen in: Kwartly vindt het goedkoopste laadvenster en de kosten.",f4t:"Meldingen",f4:"Prijzen van morgen, negatieve prijzen, ochtendoverzicht en een zondagsoverzicht van wat je bespaarde.",f5t:"Widgets en snelle tegel",f5:"De huidige prijs en het volgende goedkopere moment op je startscherm en in de snelle instellingen van Android.",f6t:"Loont een dynamisch contract?",f6:"Een rekenhulp vergelijkt een dynamisch contract met je vaste prijs, op basis van echte prijzen.",shotsTitle:"Een blik op de app",faqTitle:"Vragen",q1:"Wat is een dynamisch energiecontract?",a1:"Met een dynamisch contract betaal je de beursprijs van elk uur of kwartier plus belastingen, netkosten en een opslag. De prijzen voor morgen worden elke dag rond 13:00 gepubliceerd.",q2:"Wanneer is stroom het goedkoopst?",a2:"Meestal 's nachts en, op zonnige of winderige dagen, rond het middaguur. Het verschilt per dag — de grafiek hierboven toont de goedkoopste momenten van vandaag en morgen.",q3:"Welke landen worden ondersteund?",a3:"Nederland, België, Duitsland en Oostenrijk.",q4:"Is Kwartly gratis?",a4:"Ja. De app is gratis en wordt gefinancierd met advertenties. Je hebt geen account nodig en je instellingen blijven op je telefoon.",privacy:"Privacybeleid",data:"Prijsgegevens"},
+  fr:{h1a:"Le prix de l'électricité",h1b:"au quart d'heure",lead:"Consulte les prix dynamiques de l'électricité d'aujourd'hui et de demain, quart d'heure par quart d'heure, et lance ton lave-linge, ton lave-vaisselle ou la recharge de ta voiture au moment le moins cher.",play:"Google Play",soon:"Appli Android — bientôt sur Google Play",pricesTitle:"Prix de l'électricité aujourd'hui et demain",pricesSub:"Prix de la bourse par quart d'heure (EPEX day-ahead), hors taxes, frais de réseau et marge du fournisseur.",zNL:"Pays-Bas",zBE:"Belgique",zDE:"Allemagne",zAT:"Autriche",today:"Aujourd'hui",tomorrow:"Demain",cheapest:"Quart d'heure le moins cher",block:"Créneau de 2 h le moins cher",dearest:"Le plus cher",lCheap:"Bon marché",lAvg:"Moyen",lExp:"Cher",avg:"Moyenne du jour",noTomorrow:"Les prix de demain sont publiés vers 13 h. Reviens cet après-midi.",updated:"Mis à jour",featTitle:"Tout pour économiser avec un tarif dynamique",featSub:"Appli gratuite, sans compte.",f1t:"Prix en direct, aujourd'hui et demain",f1:"Les prix au quart d'heure avec les périodes bon marché, moyennes et chères d'un coup d'œil — avec ou sans taxes et frais.",f2t:"Planificateur d'appareils",f2:"L'heure de départ la moins chère pour le lave-linge, le lave-vaisselle, le sèche-linge, la pompe à chaleur ou le chauffe-eau, avec l'économie prévue.",f3t:"Planificateur de recharge",f3:"Indique la batterie, le niveau de charge et la puissance de la borne : Kwartly trouve le créneau de recharge le moins cher et son coût.",f4t:"Alertes",f4:"Prix de demain, prix négatifs, résumé du matin et bilan du dimanche de ce que tu as économisé.",f5t:"Widgets et tuile rapide",f5:"Le prix actuel et le prochain moment moins cher sur ton écran d'accueil et dans les réglages rapides d'Android.",f6t:"Un tarif dynamique vaut-il le coup ?",f6:"Un calculateur compare un contrat dynamique à ton prix fixe, à partir des vrais prix.",shotsTitle:"Aperçu de l'appli",faqTitle:"Questions",q1:"Qu'est-ce qu'un tarif d'électricité dynamique ?",a1:"Avec un contrat dynamique, tu paies le prix de la bourse de chaque heure ou quart d'heure, plus les taxes, les frais de réseau et une marge du fournisseur. Les prix du lendemain sont publiés chaque jour vers 13 h.",q2:"Quand l'électricité est-elle la moins chère ?",a2:"En général la nuit et, les jours de soleil ou de vent, vers midi. Ça change chaque jour — le graphique ci-dessus montre les moments les moins chers d'aujourd'hui et de demain.",q3:"Quels pays sont pris en charge ?",a3:"Les Pays-Bas, la Belgique, l'Allemagne et l'Autriche.",q4:"Kwartly est-il gratuit ?",a4:"Oui. L'appli est gratuite et financée par la publicité. Aucun compte n'est nécessaire et tes réglages restent sur ton téléphone.",privacy:"Politique de confidentialité",data:"Données de prix"},
+  de:{h1a:"Strompreise",h1b:"im Viertelstundentakt",lead:"Sieh dir die dynamischen Strompreise von heute und morgen pro Viertelstunde an und lass Waschmaschine, Spülmaschine oder das E-Auto zum günstigsten Zeitpunkt laufen.",play:"Google Play",soon:"Android-App — bald bei Google Play",pricesTitle:"Strompreis heute und morgen",pricesSub:"Börsenstrompreis pro Viertelstunde (EPEX Day-Ahead), ohne Steuern, Netzentgelte und Aufschlag des Anbieters.",zNL:"Niederlande",zBE:"Belgien",zDE:"Deutschland",zAT:"Österreich",today:"Heute",tomorrow:"Morgen",cheapest:"Günstigste Viertelstunde",block:"Günstigster 2-Stunden-Block",dearest:"Teuerster Zeitpunkt",lCheap:"Günstig",lAvg:"Mittel",lExp:"Teuer",avg:"Tagesdurchschnitt",noTomorrow:"Die Preise für morgen erscheinen gegen 13 Uhr. Schau am Nachmittag wieder vorbei.",updated:"Aktualisiert",featTitle:"Alles, um mit einem dynamischen Tarif zu sparen",featSub:"Kostenlose App, kein Konto nötig.",f1t:"Live-Preis, heute und morgen",f1:"Viertelstundenpreise mit günstigen, mittleren und teuren Zeiten auf einen Blick — mit oder ohne Steuern und Gebühren.",f2t:"Geräteplaner",f2:"Die günstigste Startzeit für Waschmaschine, Spülmaschine, Trockner, Wärmepumpe oder Warmwasser, mit der erwarteten Ersparnis.",f3t:"E-Auto-Ladeplaner",f3:"Akku, Ladestand und Ladeleistung eingeben: Kwartly findet das günstigste Ladefenster und die Kosten.",f4t:"Benachrichtigungen",f4:"Preise für morgen, negative Preise, Morgen-Info und Wochenbilanz am Sonntag.",f5t:"Widgets und Schnellkachel",f5:"Der aktuelle Preis und der nächste günstigere Zeitpunkt auf dem Startbildschirm und in den Android-Schnelleinstellungen.",f6t:"Lohnt sich ein dynamischer Tarif?",f6:"Ein Rechner vergleicht einen dynamischen Tarif mit deinem Festpreis, anhand echter Preise.",shotsTitle:"Ein Blick in die App",faqTitle:"Fragen",q1:"Was ist ein dynamischer Stromtarif?",a1:"Mit einem dynamischen Tarif zahlst du den Börsenpreis jeder Stunde oder Viertelstunde plus Steuern, Netzentgelte und einen Aufschlag. Die Preise für morgen werden täglich gegen 13 Uhr veröffentlicht.",q2:"Wann ist Strom am günstigsten?",a2:"Meist nachts und an sonnigen oder windigen Tagen um die Mittagszeit. Das ändert sich täglich — die Grafik oben zeigt die günstigsten Zeiten von heute und morgen.",q3:"Welche Länder werden unterstützt?",a3:"Deutschland, Österreich, die Niederlande und Belgien.",q4:"Ist Kwartly kostenlos?",a4:"Ja. Die App ist kostenlos und wird durch Werbung finanziert. Du brauchst kein Konto und deine Einstellungen bleiben auf deinem Handy.",privacy:"Datenschutz",data:"Preisdaten"}
+};
+const LOCALE = {en:'en-GB',nl:'nl-NL',fr:'fr-FR',de:'de-DE'};
+const ZONE_FOR_LANG = {nl:'NL',fr:'BE',de:'DE',en:'NL'};
+const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+const q = new URLSearchParams(location.search);
+let lang = q.get('lang') || store.get('lang') || (navigator.language||'en').slice(0,2);
+if (!T[lang]) lang = 'en';
+let zone = q.get('zone') || store.get('zone') || ZONE_FOR_LANG[lang];
+let day = 0, data = null;
+
+const fmtTime = (t) => new Date(t*1000).toLocaleTimeString(LOCALE[lang],{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Brussels'});
+const fmtCt = (v) => v.toLocaleString(LOCALE[lang],{minimumFractionDigits:1,maximumFractionDigits:1});
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i]').forEach(el => { const s = T[lang][el.dataset.i]; if (s) el.textContent = s; });
+  document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  render();
+}
+function render(){
+  document.querySelectorAll('.zones button').forEach(b => b.setAttribute('aria-pressed', b.dataset.zone === zone));
+  document.querySelectorAll('.days button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.day === day));
+  if (!data) return;
+  const z = data.zones[zone] || {};
+  const keys = Object.keys(z).sort();
+  const key = day === 0 ? data.today : keys.find(k => k > data.today);
+  const rows = key && z[key] || [];
+  const svg = document.getElementById('chart'), note = document.getElementById('pNote');
+  const tr = T[lang];
+  document.getElementById('src').textContent = `${tr.data}: ${data.source} · ${tr.updated} ${new Date(data.updated*1000).toLocaleString(LOCALE[lang],{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Brussels'})}`;
+  if (rows.length < 8){
+    svg.innerHTML = ''; ['sMin','sBlock','sMax'].forEach(id => document.getElementById(id).textContent = '–');
+    ['sMinT','sBlockT','sMaxT'].forEach(id => document.getElementById(id).textContent = '');
+    note.textContent = tr.noTomorrow; return;
+  }
+  const p = rows.map(r => r[1]);
+  const avg = p.reduce((a,b)=>a+b,0)/p.length;
+  let mi = 0, ma = 0; p.forEach((v,i)=>{ if (v<p[mi]) mi=i; if (v>p[ma]) ma=i; });
+  const n = 8; let bi = 0, best = Infinity;
+  for (let i=0;i+n<=p.length;i++){ const s = p.slice(i,i+n).reduce((a,b)=>a+b,0); if (s<best){best=s;bi=i;} }
+  const ct = ' <small>ct/kWh</small>';
+  document.getElementById('sMin').innerHTML = fmtCt(p[mi]) + ct;
+  document.getElementById('sMinT').textContent = fmtTime(rows[mi][0]);
+  document.getElementById('sBlock').innerHTML = fmtCt(best/n) + ct;
+  document.getElementById('sBlockT').textContent = `${fmtTime(rows[bi][0])} – ${fmtTime(rows[bi][0]+n*900)}`;
+  document.getElementById('sMax').innerHTML = fmtCt(p[ma]) + ct;
+  document.getElementById('sMaxT').textContent = fmtTime(rows[ma][0]);
+  note.textContent = `${tr.avg}: ${fmtCt(avg)} ct/kWh`;
+  // bars: green below 90 % of the day average, pink above 110 %
+  const W = 960, H = 200, lo = Math.min(0, ...p), hi = Math.max(...p, 1), w = W / p.length;
+  const y = v => H - 18 - (v - lo) / (hi - lo) * (H - 28);
+  const nowT = Date.now()/1000;
+  let s = `<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>`;
+  p.forEach((v,i)=>{
+    const c = v < avg*0.9 ? 'var(--cheap)' : v > avg*1.1 ? 'var(--exp)' : 'var(--avg)';
+    const top = Math.min(y(v), y(0)), h = Math.max(1, Math.abs(y(v)-y(0)));
+    const past = day === 0 && rows[i][0] + 900 < nowT;
+    s += `<rect x="${(i*w+0.6).toFixed(1)}" y="${top.toFixed(1)}" width="${(w-1.2).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${c}" opacity="${past?0.35:1}"><title>${fmtTime(rows[i][0])} · ${fmtCt(v)} ct/kWh</title></rect>`;
+  });
+  [0,24,48,72].forEach(i => { if (rows[i]) s += `<text x="${i*w+2}" y="${H-3}" font-size="12" fill="var(--muted)" font-family="Inter,sans-serif">${fmtTime(rows[i][0])}</text>`; });
+  svg.innerHTML = s;
+}
+document.querySelectorAll('.langs button').forEach(b => b.onclick = () => { lang = b.dataset.lang; store.set('lang', lang); applyLang(); });
+document.querySelectorAll('.zones button').forEach(b => b.onclick = () => { zone = b.dataset.zone; store.set('zone', zone); render(); });
+document.querySelectorAll('.days button').forEach(b => b.onclick = () => { day = +b.dataset.day; render(); });
+applyLang();
+fetch('prices.json', {cache:'no-cache'}).then(r => r.json()).then(d => { data = d; render(); }).catch(() => {});
+</script>
+</body>
+</html>

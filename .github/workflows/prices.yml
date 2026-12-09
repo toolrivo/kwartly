@@ -1,0 +1,28 @@
+name: Refresh prices
+
+on:
+  schedule:
+    - cron: '5 23 * * *'   # new day (CET)
+    - cron: '15 11 * * *'  # tomorrow's day-ahead prices (published ~12:45 CET)
+    - cron: '45 11 * * *'
+    - cron: '30 13 * * *'  # late publication
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python build.py
+      - name: Commit if changed
+        run: |
+          git config user.name "kwartly-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prices.json
+          git diff --cached --quiet || (git commit -m "Refresh prices" && git push)
